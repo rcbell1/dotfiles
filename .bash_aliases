@@ -68,5 +68,20 @@ alias glog='git log --oneline --graph --format="%C(yellow)%h %C(blue)%an %C(gree
 alias gsub='git submodule update --init --recursive'
 alias gs='git status'
 alias gdiff='git difftool -t vimdiff -y'
-alias lg='lazygit'
 alias gd='git diff'
+
+# lazygit: `lg` lets Lazygit change the shell's directory on quit, so after
+# switching to a worktree in Lazygit the terminal follows it. Shift+Q quits
+# without changing directory. A shell that still holds an old `lg` alias would
+# expand it while reading the definition below, so drop it first.
+unalias lg 2>/dev/null
+lg() {
+    export LAZYGIT_NEW_DIR_FILE=~/.lazygit/newdir
+
+    command lazygit "$@"
+
+    if [ -f "$LAZYGIT_NEW_DIR_FILE" ]; then
+        cd "$(cat "$LAZYGIT_NEW_DIR_FILE")" || true
+        rm -f "$LAZYGIT_NEW_DIR_FILE" > /dev/null
+    fi
+}
